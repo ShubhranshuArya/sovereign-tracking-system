@@ -1,0 +1,122 @@
+# Sovereign Tracker — Country Source Template
+# Copy this block into sources.yaml for each new country.
+# Run the 7-step onboarding playbook before setting status: locked.
+
+schema_version: "1.0"
+
+# ---------------------------------------------------------------------------
+# <country_slug> — fill canonical slots, then run verification + shadow test
+# ---------------------------------------------------------------------------
+<country_slug>:
+  country_code: <ISO2>          # e.g. EG, IQ, IN
+  languages: [<lang_codes>]     # e.g. [ar, en]
+  status: draft                 # draft | shadow_testing | locked
+
+  # SLOT 1: Gazette-equivalent (regulation backbone, usually PDF, Tier A)
+  regulation:
+    - name: official_gazette
+      display_name: "<Gazette name>"
+      url: <gazette_index_url>
+      trust_tier: A
+      access_method: pdf          # pdf | html | rss
+      cadence: daily
+      language: <primary_lang>
+      publisher: "<Publishing authority>"
+      event_types: [regulation_change]
+      extraction_anchor: "<where the event sits in the document>"
+      sample_quote: "<verbatim sample from a real issue>"
+      verify_refs:
+        - <cross_reference_1>
+        - <cross_reference_2>
+      discovery_notes: "<how you found it, cadence quirks, language notes>"
+
+    # SLOT 2 (optional): Legislation portal / searchable law database
+    - name: legislation_portal
+      display_name: "<Portal name>"
+      url: <portal_url>
+      trust_tier: A
+      access_method: html
+      cadence: daily
+      language: <primary_lang>
+      publisher: "<Authority>"
+      event_types: [regulation_change]
+      extraction_anchor: "<search result fields>"
+      verify_refs: []
+      discovery_notes: ""
+
+    # SLOT 3 (optional): Central bank / sector regulator
+    - name: central_bank
+      display_name: "<CB name> — Regulations"
+      url: <regulations_url>
+      trust_tier: A
+      access_method: html
+      cadence: daily
+      language: <lang>
+      publisher: "<Central bank>"
+      event_types: [regulation_change]
+      extraction_anchor: "<circular/regulation fields>"
+      verify_refs: []
+      discovery_notes: ""
+
+  # SLOT 4: Executive office (ministerial changes, Tier A HTML + Tier B X)
+  ministerial:
+    - name: executive_office
+      display_name: "<Presidency / PM / Cabinet>"
+      url: <executive_url>
+      trust_tier: A
+      access_method: html
+      cadence: on_signal
+      language: <lang>
+      publisher: "<Executive authority>"
+      event_types: [ministerial_change]
+      extraction_anchor: "<decree / appointment fields>"
+      verify_refs: []
+      discovery_notes: ""
+
+    - name: cabinet_roster
+      display_name: "<Cabinet lineup page>"
+      url: <roster_url>
+      trust_tier: A
+      access_method: html_diff    # snapshot + diff to detect changes
+      cadence: daily
+      language: <lang>
+      publisher: "<Authority>"
+      event_types: [ministerial_change]
+      extraction_anchor: "<minister name + portfolio in roster>"
+      verify_refs: []
+      discovery_notes: ""
+
+    - name: x_executive
+      display_name: "<Official X handle>"
+      handle: "@<handle>"
+      url: https://x.com/<handle>
+      trust_tier: B
+      access_method: twitterapi_io
+      cadence: on_signal
+      language: <lang>
+      publisher: "<Authority>"
+      event_types: [ministerial_change]
+      extraction_anchor: "<announcement fields>"
+      verify_refs: []
+      discovery_notes: "Tier B only. Never sole proof."
+
+  # SLOT 5: Central procurement portal (tenders, Tier A HTML)
+  tender:
+    - name: eprocurement
+      display_name: "<Procurement portal name>"
+      url: <procurement_url>
+      trust_tier: A
+      access_method: html
+      cadence: daily
+      language: <lang>
+      publisher: "<Procurement authority>"
+      event_types: [tender]
+      extraction_anchor: "<tender title, ref, entity, deadline>"
+      verify_refs: []
+      discovery_notes: ""
+
+  # SLOT 6 (optional): Sector-specific procurement
+  # Add under tender: [] if needed
+
+  # SLOT 7 (optional): Tier B wire/local corroboration
+  corroboration: []

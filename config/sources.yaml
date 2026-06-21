@@ -1,0 +1,251 @@
+# Sovereign Tracker — Source Registry
+# Locked sources for Phase 1. Adding a country = add a new top-level block.
+# Each source carries technique metadata so onboarding is self-documenting.
+
+schema_version: "1.0"
+locked_at: "2026-06-20"
+phase: "prototype"
+
+# ---------------------------------------------------------------------------
+# Egypt — locked sources (verified June 2026)
+# ---------------------------------------------------------------------------
+egypt:
+  country_code: EG
+  languages: [ar, en]
+  status: locked
+
+  regulation:
+    - name: official_gazette
+      display_name: "Al-Waqa'i' al-Misriyya (Official Gazette Supplement)"
+      url: https://mediadr.sis.gov.eg/handle/123456789/313/discover
+      alternate_urls:
+        - https://mediadr.sis.gov.eg/xmlui/handle/123456789/3417
+      trust_tier: A
+      access_method: pdf
+      cadence: daily
+      language: ar
+      publisher: "State Information Service / Amiria Press"
+      event_types: [regulation_change]
+      extraction_anchor: "decree number + issuing ministry in decree header; abstract lists ministry-decree pairs"
+      sample_quote: "وزارة الداخلية-173و174 لسنة2026"
+      verify_refs:
+        - https://www.lexology.com/library/detail.aspx?g=36ca14fa-7526-4d5b-9ad2-09c5be1f1807
+        - https://en.wikipedia.org/wiki/Al-Waqa'i'_al-Misriyya
+      discovery_notes: >
+        Daily except weekends/holidays. Publishes PM decrees, ministerial decrees,
+        governor decisions. PDF per issue in SIS digital repository. Primary regulation backbone.
+
+    - name: egyptian_legislation_portal
+      display_name: "Egyptian Legislation Portal (ELP)"
+      url: https://elpai.idsc.gov.eg/
+      alternate_urls:
+        - http://tashreaat.idsc.gov.eg/
+      trust_tier: A
+      access_method: html
+      cadence: daily
+      language: ar
+      publisher: "IDSC — Cabinet of Ministers"
+      event_types: [regulation_change]
+      extraction_anchor: "legislation title, law number, issue date, issuing authority"
+      sample_quote: "البوابة القانونية للتشريعات المصرية — 290k+ legislations searchable"
+      verify_refs:
+        - https://elpai.idsc.gov.eg/Home/About
+        - https://elpai.idsc.gov.eg/
+      discovery_notes: >
+        Searchable legislation database since 1828. Use for enrichment/lookup alongside gazette.
+        Managed by Information and Decision Support Center under Cabinet.
+
+    - name: central_bank_egypt
+      display_name: "Central Bank of Egypt — Regulations & Circulars"
+      url: https://www.cbe.org.eg/en/laws-regulations/regulations/circulars
+      alternate_urls:
+        - https://www.cbe.org.eg/en/laws-regulations/regulations/regulations-book/book-4
+      trust_tier: A
+      access_method: html
+      cadence: daily
+      language: en
+      publisher: "Central Bank of Egypt"
+      event_types: [regulation_change]
+      extraction_anchor: "circular title, circular date, topic category, regulation reference"
+      sample_quote: "Circular dated ... regarding amending Banks' Governance and Internal Control regulations"
+      verify_refs:
+        - https://www.cbe.org.eg/en/laws-regulations/regulations/circulars
+        - https://www.cbe.org.eg/en/financial-stability/licensing
+      discovery_notes: >
+        Sector-specific (financial/banking). 380+ circulars. No verified X account as of June 2026;
+        monitor website only. CBE publishes on website per Banking Law No. 194 of 2020.
+
+  ministerial:
+    - name: presidency
+      display_name: "Presidency of the Arab Republic of Egypt"
+      url: https://www.presidency.eg/en/
+      alternate_urls:
+        - https://www.presidency.eg/ar/
+      trust_tier: A
+      access_method: html
+      cadence: on_signal
+      language: en
+      publisher: "Presidency of Egypt"
+      event_types: [ministerial_change]
+      extraction_anchor: "presidential decree number, swearing-in ceremony, minister names and portfolios"
+      sample_quote: "Presidential Decree No. (75) of 2026 concerning the cabinet reshuffle"
+      verify_refs:
+        - https://www.presidency.eg/en/
+        - https://sis.gov.eg/section/2575/1140?lang=en-us
+      discovery_notes: >
+        Publishes presidential decrees on cabinet reshuffles and swearing-in ceremonies.
+        Primary announcement channel for ministerial changes.
+
+    - name: sis_cabinet_lineup
+      display_name: "SIS Cabinet Lineup"
+      url: https://sis.gov.eg/section/2575/1140?lang=en-us
+      alternate_urls:
+        - https://sis.gov.eg/section/2575/1140
+      trust_tier: A
+      access_method: html_diff
+      cadence: daily
+      language: en
+      publisher: "State Information Service"
+      event_types: [ministerial_change]
+      extraction_anchor: "minister name, portfolio title, appointment date in roster table"
+      sample_quote: "Deputy Minister of Electricity and Renewable Energy — Osama Ali Assran Abdel Sayyed"
+      verify_refs:
+        - https://sis.gov.eg/section/2575/1140?lang=en-us
+        - https://sis.gov.eg/Story/99697/Egypt-State-Information-Service-(SIS)?lang=en-us
+      discovery_notes: >
+        Authoritative current cabinet roster. Snapshot daily and diff against previous
+        snapshot to detect additions/removals/deputy changes. Detection technique: html_diff.
+
+    - name: x_presidency
+      display_name: "Presidency of Egypt (X)"
+      handle: "@EGPresidency_AR"
+      url: https://x.com/EGPresidency_AR
+      trust_tier: B
+      access_method: twitterapi_io
+      cadence: on_signal
+      language: ar
+      publisher: "Presidency of Egypt"
+      event_types: [ministerial_change]
+      extraction_anchor: "cabinet reshuffle announcement, decree reference, minister names"
+      verify_refs:
+        - https://www.presidency.eg/en/
+        - https://x.com/EGPresidency_AR
+      discovery_notes: >
+        Tier B corroboration / early signal. Linked from presidency.eg. Never sole proof.
+
+    - name: x_president
+      display_name: "President El-Sisi (X)"
+      handle: "@AlsisiOfficial"
+      url: https://x.com/AlsisiOfficial
+      trust_tier: B
+      access_method: twitterapi_io
+      cadence: on_signal
+      language: ar
+      publisher: "Presidency of Egypt"
+      event_types: [ministerial_change]
+      extraction_anchor: "cabinet meeting, swearing-in, decree announcement"
+      verify_refs:
+        - https://www.presidency.eg/en/
+        - https://x.com/AlsisiOfficial
+      discovery_notes: >
+        Tier B corroboration. Official presidential account. Use with Tier A confirmation.
+
+    - name: x_sis
+      display_name: "State Information Service (X)"
+      handle: "@SISEGY"
+      url: https://x.com/SISEGY
+      trust_tier: B
+      access_method: twitterapi_io
+      cadence: on_signal
+      language: ar
+      publisher: "State Information Service"
+      event_types: [ministerial_change]
+      extraction_anchor: "cabinet news, government announcements, minister appointments"
+      verify_refs:
+        - https://sis.gov.eg/?lang=en-us
+        - https://twitter.com/SISEGY
+      discovery_notes: >
+        Tier B corroboration. Linked from sis.gov.eg footer. Early signal for govt changes.
+
+  tender:
+    - name: eprocurement_eoneps
+      display_name: "Government Procurement Portal (EONEPS)"
+      url: https://etenders.gov.eg
+      alternate_urls:
+        - https://etender.gov.eg
+      trust_tier: A
+      access_method: html
+      cadence: daily
+      language: ar
+      publisher: "Government Services Authority / Ministry of Finance"
+      event_types: [tender]
+      extraction_anchor: "tender title, reference number, issuing entity, deadline, category"
+      verify_refs:
+        - https://egov.traceinternational.org/country_categorization/91/17
+        - https://www.eps-gags.gov.eg/pt/sys/movePtIntroduceDetail.do
+      discovery_notes: >
+        Official e-tendering platform. Ministries, governorates, state authorities.
+        Poll listing pages daily; each new notice = one event.
+
+    - name: government_contracting_system
+      display_name: "Government Contracting System"
+      url: https://gcs.digitalegypt.gov.eg
+      trust_tier: A
+      access_method: html
+      cadence: daily
+      language: ar
+      publisher: "Digital Egypt"
+      event_types: [tender]
+      extraction_anchor: "contract notice title, reference, awarding entity, value"
+      verify_refs:
+        - https://gcs.digitalegypt.gov.eg
+        - https://www.eps-gags.gov.eg/pt/sys/movePtIntroduceDetail.do
+      discovery_notes: >
+        Broader government contracting portal. Complements EONEPS for contract awards.
+
+    - name: unified_procurement_authority
+      display_name: "Unified Procurement Authority (Medical/Health)"
+      url: https://upa.gov.eg
+      trust_tier: A
+      access_method: html
+      cadence: daily
+      language: ar
+      publisher: "Egyptian Authority for Unified Procurement"
+      event_types: [tender]
+      extraction_anchor: "tender title, medical supply category, deadline, reference number"
+      verify_refs:
+        - https://upa.gov.eg
+        - https://etenders.gov.eg
+      discovery_notes: >
+        Sector-specific (medical/health procurement). Tier A for health-sector tenders.
+
+  corroboration:
+    - name: reuters
+      display_name: Reuters
+      url: https://www.reuters.com
+      trust_tier: B
+      access_method: html
+      cadence: on_signal
+      language: en
+      event_types: [ministerial_change, regulation_change, tender]
+      discovery_notes: "Wire agency corroboration only. Never sole proof."
+
+    - name: ap
+      display_name: Associated Press
+      url: https://apnews.com
+      trust_tier: B
+      access_method: html
+      cadence: on_signal
+      language: en
+      event_types: [ministerial_change, regulation_change, tender]
+      discovery_notes: "Wire agency corroboration only. Never sole proof."
+
+    - name: ahram_online
+      display_name: Ahram Online
+      url: https://english.ahram.org.eg
+      trust_tier: B
+      access_method: html
+      cadence: on_signal
+      language: en
+      event_types: [ministerial_change, regulation_change, tender]
+      discovery_notes: "Established local English outlet. Corroboration only."
