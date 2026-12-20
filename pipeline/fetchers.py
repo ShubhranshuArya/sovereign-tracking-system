@@ -2,6 +2,7 @@
 
 Routing by access_method:
   - pdf / html / html_diff -> Firecrawl (falls back to plain httpx if no key)
+  - sorsa                  -> one read-only page per handle (set SORSA_API_KEY)
   - twitterapi_io          -> twitterapi.io REST (skipped if no key)
 
 No LLM here. This is the deterministic ingestion edge.
@@ -18,6 +19,8 @@ _TIMEOUT = httpx.Timeout(30.0)
 
 def fetch(source: Source) -> str | None:
     """Return raw content for a source, or None if it could not be fetched."""
+    if source.access_method == "sorsa":
+        return _fetch_sorsa(source)
     if source.access_method == "twitterapi_io":
         return _fetch_twitter(source)
     return _fetch_web(source)
@@ -59,6 +62,43 @@ def _fetch_plain(url: str) -> str | None:
         return resp.text
     except httpx.HTTPError as err:
         print(f"[fetch] plain GET failed for {url}: {err}")
+        return None
+
+
+def _fetch_sorsa(source: Source) -> str | None:
+    """Use access_method: sorsa to opt in per source and preserve provenance."""
+    handle = (source.handle or "").strip().lstrip("@")
+    if not settings.SORSA_API_KEY or not handle:
+        print(f"[fetch] missing SORSA_API_KEY or handle for {source.name}")
+        return None
+    try:
+        resp = httpx.post(
+            "https://api.sorsa.io/v3/user-tweets",
+            headers={"ApiKey": settings.SORSA_API_KEY},
+            json={"username": handle, "with_replies": False},
+            timeout=_TIMEOUT,
+            follow_redirects=False,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        if not isinstance(data, dict) or not isinstance(data.get("tweets"), list):
+            raise ValueError("expected a tweets array")
+        texts = []
+        for post in data["tweets"]:
+            if not isinstance(post, dict):
+                raise ValueError("expected a post object")
+            author = post.get("user")
+            username = author.get("username") if isinstance(author, dict) else None
+            if not isinstance(username, str) or username.lower() != handle.lower():
+                continue
+            if post.get("retweeted_status") or post.get("is_reply"):
+                continue
+            text = post.get("full_text")
+            if isinstance(text, str) and text.strip():
+                texts.append(text)
+        return "\n\n".join(texts) or None
+    except (httpx.HTTPError, ValueError) as err:
+        print(f"[fetch] Sorsa failed for {handle}: {err}")
         return None
 
 
