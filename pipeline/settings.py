@@ -37,7 +37,8 @@ JUDGE_MODEL = os.getenv("JUDGE_MODEL", LLM_MODEL)
 FIRECRAWL_API_KEY = os.getenv("FIRECRAWL_API_KEY", "")
 FIRECRAWL_BASE_URL = os.getenv("FIRECRAWL_BASE_URL", "https://api.firecrawl.dev")
 
-# --- twitterapi.io ---
+# --- X timeline providers (separate keys) ---
+SORSA_API_KEY = os.getenv("SORSA_API_KEY", "").strip()
 TWITTERAPI_IO_API_KEY = os.getenv("TWITTERAPI_IO_API_KEY", "")
 
 # --- Pipeline behavior ---
